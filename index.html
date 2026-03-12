@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Spirit Animal Personality Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --accent: #5df2b4;
+      --accent-2: #3ea9ff;
+      --text-main: #f6f7ff;
+      --text-muted: #a5b0d8;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 26px 60px rgba(0, 0, 0, 0.65);
+      --shadow-glow: 0 0 25px rgba(93, 242, 180, 0.45);
+      --transition-fast: 0.18s ease-out;
+      --transition-slow: 0.35s ease-out;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Cool animated galaxy background */
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 10% 0%, #2a2f70 0, transparent 55%),
+        radial-gradient(circle at 90% 100%, #0a6a5a 0, transparent 55%),
+        radial-gradient(circle at 50% 50%, #020412 0, #02030a 65%, #000000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -30%;
+      background:
+        conic-gradient(from 120deg at 10% 10%, rgba(93, 242, 180, 0.22), transparent 40%, rgba(62, 169, 255, 0.26), transparent 75%, rgba(181, 124, 255, 0.18)),
+        radial-gradient(circle at 80% 20%, rgba(93, 242, 180, 0.12), transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(109, 132, 255, 0.18), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.6;
+      filter: blur(12px);
+      animation: driftNebula 40s linear infinite alternate;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px),
+        radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.5) 0.7px, transparent 0.7px),
+        radial-gradient(circle at 60% 80%, rgba(255, 255, 255, 0.5) 0.8px, transparent 0.8px),
+        radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+      background-size: 220px 220px, 260px 260px, 200px 200px, 300px 300px, 240px 240px;
+      opacity: 0.55;
+      mix-blend-mode: screen;
+      animation: starTwinkle 18s ease-in-out infinite alternate;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    @keyframes driftNebula {
+      0% { transform: translate3d(-20px, 0px, 0) rotate(0deg) scale(1); }
+      50% { transform: translate3d(20px, -10px, 0) rotate(5deg) scale(1.05); }
+      100% { transform: translate3d(-10px, 15px, 0) rotate(-4deg) scale(1.02); }
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.4; transform: translate3d(0, 0, 0) scale(1); }
+      50% { opacity: 0.7; transform: translate3d(-4px, 4px, 0) scale(1.01); }
+      100% { opacity: 0.5; transform: translate3d(4px, -3px, 0) scale(1); }
+    }
+
+    .quiz-shell {
+      width: 100%;
+      max-width: 900px;
+      background: radial-gradient(circle at top left, #101532, #050814 55%);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(116, 167, 255, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-shell::before,
+    .quiz-shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(32px);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .quiz-shell::before {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(93, 242, 180, 0.7), transparent);
+      top: -80px;
+      right: -40px;
+      mix-blend-mode: screen;
+    }
+
+    .quiz-shell::after {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(62, 169, 255, 0.9), transparent);
+      bottom: -120px;
+      left: -40px;
+      mix-blend-mode: screen;
+    }
+
+    .quiz-inner {
+      position: relative;
+      background: linear-gradient(145deg, rgba(5, 10, 28, 0.96), rgba(6, 22, 50, 0.96));
+      border-radius: 22px;
+      border: 1px solid rgba(138, 181, 255, 0.16);
+      padding: 26px 22px 22px;
+      backdrop-filter: blur(18px);
+      z-index: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(93, 242, 180, 0.45);
+      background: radial-gradient(circle at top left, rgba(93, 242, 180, 0.11), transparent);
+      margin-bottom: 8px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      background: radial-gradient(circle, #5df2b4, #2bb079);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(93, 242, 180, 0.9);
+    }
+
+    h1 { font-size: clamp(24px, 3.4vw, 30px); margin-bottom: 4px; }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+      max-width: 540px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .meta-tag { display: inline-flex; align-items: center; gap: 6px; }
+
+    .meta-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(circle, #ffdd7a, #ff9b3a);
+    }
+    .meta-dot.birds { background: radial-gradient(circle, #7ae9ff, #3ea9ff); }
+    .meta-dot.fast { background: radial-gradient(circle, #f25d78, #bd2859); }
+
+    .question-card {
+      background: radial-gradient(circle at top left, #111936, #060b1e 55%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(108, 152, 255, 0.18);
+      padding: 18px 16px 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 0 0, rgba(93, 242, 180, 0.16), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(62, 169, 255, 0.16), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .question-progress-bar {
+      position: relative;
+      width: 160px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .question-progress-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #5df2b4, #3ea9ff);
+      border-radius: inherit;
+      transition: width var(--transition-fast);
+      box-shadow: 0 0 12px rgba(93, 242, 180, 0.7);
+    }
+
+    .question-title {
+      position: relative;
+      z-index: 1;
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .options-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    /* Vine hover buttons */
+    .option-button {
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid rgba(138, 181, 255, 0.24);
+      padding: 10px 12px;
+      font-size: 13px;
+      background: radial-gradient(circle at top left, #121b3e, #050b1e);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .option-label { display: flex; flex-direction: column; gap: 2px; }
+    .option-main { font-size: 13px; }
+    .option-sub { font-size: 11px; color: var(--text-muted); }
+
+    .option-key {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .option-button::before,
+    .option-button::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background-repeat: no-repeat;
+      background-size: 300px 300px;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform: scale(0.95) rotate(1deg);
+      transition:
+        opacity var(--transition-slow),
+        transform var(--transition-slow),
+        filter var(--transition-slow);
+      pointer-events: none;
+    }
+
+    .option-button::before {
+      background-image:
+        radial-gradient(circle at 0 100%, rgba(93, 242, 180, 0.4) 0, transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(93, 242, 180, 0.35) 0, transparent 55%);
+      filter: blur(6px);
+    }
+
+    .option-button::after {
+      background-image:
+        conic-gradient(from 120deg at 10% 10%, rgba(20, 255, 173, 0.2), transparent 35%, rgba(62, 169, 255, 0.3), transparent 70%, rgba(20, 255, 173, 0.4)),
+        radial-gradient(circle at 30% 80%, rgba(32, 110, 71, 0.8), transparent 55%);
+      filter: blur(10px) saturate(1.6);
+    }
+
+    .option-button:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: var(--shadow-glow);
+      border-color: rgba(93, 242, 180, 0.86);
+      background: radial-gradient(circle at top left, #101d3c, #071223);
+      color: #fafffb;
+    }
+
+    .option-button:hover::before,
+    .option-button:hover::after {
+      opacity: 1;
+      transform: scale(1.08) rotate(-1deg);
+      filter: blur(6px) saturate(1.7);
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-button {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(138, 181, 255, 0.3);
+      padding: 7px 12px;
+      background: radial-gradient(circle at top left, #0b1025, #040714);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition:
+        background var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .nav-button.secondary:hover {
+      background: radial-gradient(circle at top left, #131a3a, #070c22);
+      transform: translateY(-0.5px);
+      box-shadow: 0 0 14px rgba(62, 169, 255, 0.4);
+    }
+
+    .nav-button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .nav-hint { font-size: 11px; opacity: 0.9; }
+
+    .results {
+      margin-top: 20px;
+      display: none;
+      gap: 18px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .result-main {
+      flex: 2 1 280px;
+      background: radial-gradient(circle at top left, #101434, #050714 60%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(138, 181, 255, 0.3);
+      padding: 16px 16px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 0 0, rgba(93, 242, 180, 0.18), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(62, 169, 255, 0.18), transparent 55%);
+      mix-blend-mode: soft-light;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .result-label {
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-name {
+      font-size: 20px;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trait-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(93, 242, 180, 0.6);
+      background: radial-gradient(circle at top left, rgba(93, 242, 180, 0.1), transparent);
+      color: var(--accent);
+    }
+
+    .result-text {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.45;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-side {
+      flex: 1.2 1 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .image-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(103, 160, 255, 0.45);
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: radial-gradient(circle at center, #1b2645, #050814);
+    }
+
+    .image-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 0 0, rgba(93, 242, 180, 0.4), transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(62, 169, 255, 0.4), transparent 50%);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .result-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.2) contrast(1.05);
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: linear-gradient(145deg, rgba(6, 16, 35, 0.95), rgba(5, 10, 26, 0.95));
+      border-radius: 14px;
+      border: 1px solid rgba(107, 149, 243, 0.4);
+      padding: 9px 11px;
+    }
+
+    .result-meta strong { color: var(--accent); font-weight: 600; }
+
+    .restart {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .restart button {
+      border-radius: var(--radius-pill);
+      padding: 7px 13px;
+      border: 1px solid rgba(138, 181, 255, 0.4);
+      background: radial-gradient(circle at top left, #0a1024, #050714);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition:
+        background var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .restart button:hover {
+      background: radial-gradient(circle at top left, #111a38, #081025);
+      transform: translateY(-0.5px);
+      box-shadow: 0 0 16px rgba(107, 149, 243, 0.55);
+    }
+
+    @media (max-width: 720px) {
+      .quiz-shell { padding: 18px 14px; }
+      .quiz-inner { padding: 18px 14px 14px; }
+      .question-card { padding: 14px 12px 12px; }
+      .result-main { padding: 13px 12px 11px; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .question-progress-bar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-shell">
+    <div class="quiz-inner" id="quizApp">
+      <div class="pill"><span class="pill-dot"></span>Spirit Animal Quiz</div>
+      <h1>What’s Your Spirit Animal?</h1>
+      <p class="subtitle">
+        Answer a few quick questions and discover which of 50 spirit animals mirrors your instincts.
+      </p>
+
+      <div class="meta-row">
+        <span class="meta-tag"><span class="meta-dot"></span>50 possible outcomes</span>
+        <span class="meta-tag"><span class="meta-dot birds"></span>Includes many birds</span>
+        <span class="meta-tag"><span class="meta-dot fast"></span>6 quick questions</span>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="question-meta">
+          <span id="questionCounter">Question 1 of 6</span>
+          <div class="question-progress-bar">
+            <div class="question-progress-fill" id="questionProgress"></div>
+          </div>
+        </div>
+        <div class="question-title" id="questionTitle"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="nav-row">
+          <button class="nav-button secondary" id="backButton" disabled>← Back</button>
+          <span class="nav-hint" id="navHint">Tap an answer to move on.</span>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="result-main">
+          <div class="result-label">Your spirit animal</div>
+          <div class="result-name" id="resultName"></div>
+          <div class="result-tagline" id="resultTagline"></div>
+          <div class="trait-chips" id="traitChips"></div>
+          <div class="result-text" id="resultDescription"></div>
+        </div>
+        <div class="result-side">
+          <div class="image-wrap">
+            <img id="resultImage" class="result-image" alt="Spirit animal image" />
+          </div>
+          <div class="result-meta" id="resultMeta"></div>
+        </div>
+      </div>
+
+      <div class="restart">
+        <button id="restartButton" style="display:none;">↻ Take quiz again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "How do you usually handle challenges?",
+        options: [
+          { label: "I charge straight at them.", sub: "Head-on and fearless.", trait: "brave" },
+          { label: "I think through a clever plan.", sub: "Strategy over chaos.", trait: "clever" },
+          { label: "I stay calm and adapt.", sub: "Go with the flow.", trait: "calm" },
+          { label: "I gather my people and tackle it together.", sub: "Teamwork first.", trait: "loyal" },
+        ],
+      },
+      {
+        text: "What kind of environment feels most like home?",
+        options: [
+          { label: "Open spaces and big skies.", sub: "Room to breathe.", trait: "visionary" },
+          { label: "Forests full of hidden paths.", sub: "Mystery and depth.", trait: "mystic" },
+          { label: "Cozy, safe, and comfortable.", sub: "Warm and familiar.", trait: "nurturing" },
+          { label: "Somewhere new every week.", sub: "I crave movement.", trait: "explorer" },
+        ],
+      },
+      {
+        text: "How do friends describe your energy?",
+        options: [
+          { label: "Bold and intense.", sub: "I light up a room.", trait: "brave" },
+          { label: "Playful and fun.", sub: "Always up for a laugh.", trait: "playful" },
+          { label: "Soft and steady.", sub: "The calm in the storm.", trait: "calm" },
+          { label: "Deep and thoughtful.", sub: "Always observing.", trait: "wise" },
+        ],
+      },
+      {
+        text: "When making a big decision, you usually…",
+        options: [
+          { label: "Follow my gut.", sub: "Instincts lead.", trait: "instinctive" },
+          { label: "Analyze every angle.", sub: "Details matter.", trait: "clever" },
+          { label: "Ask people I trust.", sub: "Community matters.", trait: "loyal" },
+          { label: "Wait for the right timing.", sub: "Patience wins.", trait: "patient" },
+        ],
+      },
+      {
+        text: "Pick a natural superpower.",
+        options: [
+          { label: "Flight and sharp vision.", sub: "Big-picture clarity.", trait: "visionary" },
+          { label: "Blending in anywhere.", sub: "Master of adaptation.", trait: "adaptive" },
+          { label: "Healing and protecting others.", sub: "Guardian energy.", trait: "nurturing" },
+          { label: "Turning chaos into art.", sub: "Creative magic.", trait: "creative" },
+        ],
+      },
+      {
+        text: "How do you recharge?",
+        options: [
+          { label: "Alone, in my own little world.", sub: "Quiet restores me.", trait: "introvert" },
+          { label: "Out exploring something new.", sub: "Adventure resets me.", trait: "explorer" },
+          { label: "With my favorite people.", sub: "Connection fills my tank.", trait: "loyal" },
+          { label: "Doing something creative.", sub: "Making ideas real.", trait: "creative" },
+        ],
+      },
+    ];
+
+    // Exactly 50 outcomes (includes Pig, Lion, and many birds)
+    const animals = [
+      // Brave (5)
+      { name:"Lion", key:"lion", primaryTrait:"brave", traits:["brave","leader","protective"], tagline:"Regal heart, fearless roar.", description:"You lead with courage and presence.", habitat:"Savannas and open plains.", bestAt:"Taking decisive action." },
+      { name:"Tiger", key:"tiger", primaryTrait:"brave", traits:["brave","focused","intense"], tagline:"Silent strength, sudden power.", description:"You act when it counts.", habitat:"Forests and jungles.", bestAt:"Bold, strategic moves." },
+      { name:"Wolf", key:"wolf", primaryTrait:"brave", traits:["brave","loyal","instinctive"], tagline:"Pack-minded, sharp-hearted.", description:"You balance independence and loyalty.", habitat:"Forests and mountains.", bestAt:"Reading people and leading." },
+      { name:"Bear", key:"bear", primaryTrait:"brave", traits:["brave","grounded","protective"], tagline:"Gentle until provoked.", description:"You’re calm power with a strong boundary.", habitat:"Forests and valleys.", bestAt:"Protecting what matters." },
+      { name:"Panther", key:"black panther", primaryTrait:"brave", traits:["brave","stealthy","mystic"], tagline:"Shadow grace, hidden fire.", description:"You move quietly but powerfully.", habitat:"Dense forests.", bestAt:"Staying composed under pressure." },
+
+      // Clever (5)
+      { name:"Fox", key:"fox", primaryTrait:"clever", traits:["clever","adaptive","witty"], tagline:"Quick mind, quick feet.", description:"You solve problems creatively.", habitat:"Woodlands and edges.", bestAt:"Thinking on your feet." },
+      { name:"Octopus", key:"octopus", primaryTrait:"clever", traits:["clever","adaptive","inventive"], tagline:"Eight arms, infinite ideas.", description:"You escape traps with style.", habitat:"Reefs and coasts.", bestAt:"Creative problem-solving." },
+      { name:"Raccoon", key:"raccoon", primaryTrait:"clever", traits:["clever","resourceful","curious"], tagline:"Trash to treasure.", description:"You can make something from nothing.", habitat:"Cities and forests.", bestAt:"Resourcefulness." },
+      { name:"Dolphin", key:"dolphin", primaryTrait:"clever", traits:["clever","social","playful"], tagline:"Joyous mind, social soul.", description:"You’re smart and friendly.", habitat:"Oceans.", bestAt:"Collaborative solutions." },
+      { name:"Crow", key:"crow", primaryTrait:"clever", traits:["clever","observant","strategic"], tagline:"Pattern-finder in chaos.", description:"You notice what others miss.", habitat:"Everywhere skies exist.", bestAt:"Seeing connections." },
+
+      // Calm (5)
+      { name:"Turtle", key:"turtle", primaryTrait:"calm", traits:["calm","patient","grounded"], tagline:"Slow steps, deep roots.", description:"You move at your own pace.", habitat:"Shores and ponds.", bestAt:"Long-term focus." },
+      { name:"Koala", key:"koala", primaryTrait:"calm", traits:["calm","soft","introvert"], tagline:"Cozy power.", description:"Rest is your superpower.", habitat:"Eucalyptus forests.", bestAt:"Soothing energy." },
+      { name:"Manatee", key:"manatee", primaryTrait:"calm", traits:["calm","gentle","kind"], tagline:"Soft giant of still waters.", description:"You radiate peace.", habitat:"Warm rivers.", bestAt:"Keeping things steady." },
+      { name:"Panda", key:"panda", primaryTrait:"calm", traits:["calm","playful","easygoing"], tagline:"Quiet joy.", description:"You keep life light.", habitat:"Bamboo forests.", bestAt:"Balancing rest and fun." },
+      { name:"Sloth", key:"sloth", primaryTrait:"calm", traits:["calm","patient","chill"], tagline:"Unbothered energy.", description:"You don’t rush—ever.", habitat:"Rainforests.", bestAt:"Staying relaxed." },
+
+      // Loyal (4)
+      { name:"Dog", key:"dog", primaryTrait:"loyal", traits:["loyal","protective","warm"], tagline:"Heart-first, always.", description:"You show up for your people.", habitat:"Where your people are.", bestAt:"Building trust." },
+      { name:"Elephant", key:"elephant", primaryTrait:"loyal", traits:["loyal","wise","nurturing"], tagline:"Gentle strength.", description:"You hold community together.", habitat:"Plains and watering holes.", bestAt:"Support and memory." },
+      { name:"Penguin", key:"penguin", primaryTrait:"loyal", traits:["loyal","resilient","funny"], tagline:"Teamwork in the cold.", description:"You thrive with your crew.", habitat:"Icy coasts.", bestAt:"Sticking together." },
+      { name:"Horse", key:"horse", primaryTrait:"loyal", traits:["loyal","free","strong"], tagline:"Wild heart, steady stride.", description:"You need freedom and connection.", habitat:"Open fields.", bestAt:"Carrying others through." },
+
+      // Nurturing (5) (Pig included)
+      { name:"Pig", key:"pig", primaryTrait:"nurturing", traits:["nurturing","grounded","clever"], tagline:"Comfort, curiosity, and joy.", description:"You love simple pleasures and realness.", habitat:"Cozy places and good food.", bestAt:"Creating warmth." },
+      { name:"Cow", key:"cow", primaryTrait:"nurturing", traits:["nurturing","calm","patient"], tagline:"Gentle abundance.", description:"You offer steady support.", habitat:"Pastures.", bestAt:"Caring quietly." },
+      { name:"Hen", key:"hen", primaryTrait:"nurturing", traits:["nurturing","protective","attentive"], tagline:"Everyday guardian.", description:"You keep your people safe.", habitat:"Familiar routines.", bestAt:"Protecting the small things." },
+      { name:"Capybara", key:"capybara", primaryTrait:"nurturing", traits:["nurturing","social","calm"], tagline:"Peaceful friend to all.", description:"You make everyone feel welcome.", habitat:"Riversides.", bestAt:"Defusing tension." },
+      { name:"Golden Retriever", key:"golden retriever", primaryTrait:"nurturing", traits:["nurturing","loyal","joyful"], tagline:"Sunshine in a body.", description:"You love loudly and kindly.", habitat:"Anywhere with friends.", bestAt:"Raising the vibe." },
+
+      // Visionary (birds) (5)
+      { name:"Eagle", key:"eagle", primaryTrait:"visionary", traits:["visionary","brave","independent"], tagline:"High perspective, sharp focus.", description:"You see the bigger picture.", habitat:"Cliffs and open skies.", bestAt:"Spotting opportunities." },
+      { name:"Falcon", key:"falcon", primaryTrait:"visionary", traits:["visionary","precise","fast"], tagline:"Precision in motion.", description:"You strike with accuracy.", habitat:"High perches.", bestAt:"Decisive action." },
+      { name:"Hawk", key:"hawk", primaryTrait:"visionary", traits:["visionary","watchful","strategic"], tagline:"Sentinel of the sky.", description:"You scan for what matters.", habitat:"Wide vistas.", bestAt:"Situational awareness." },
+      { name:"Osprey", key:"osprey", primaryTrait:"visionary", traits:["visionary","focused","bold"], tagline:"Sky diver, water hunter.", description:"You commit fully to a goal.", habitat:"Coasts and lakes.", bestAt:"Targeted effort." },
+      { name:"Kestrel", key:"kestrel", primaryTrait:"visionary", traits:["visionary","quick","curious"], tagline:"Hovering over possibility.", description:"You pause, then move perfectly.", habitat:"Fields.", bestAt:"Timing." },
+
+      // Mystic (5)
+      { name:"Raven", key:"raven", primaryTrait:"mystic", traits:["mystic","clever","transformative"], tagline:"Messenger between worlds.", description:"You live at the edge of change.", habitat:"Stormy skies.", bestAt:"Embracing transformation." },
+      { name:"Owl", key:"owl", primaryTrait:"mystic", traits:["mystic","wise","quiet"], tagline:"Eyes in the dark.", description:"You perceive hidden truths.", habitat:"Night forests.", bestAt:"Reading symbolism." },
+      { name:"Black Cat", key:"black cat", primaryTrait:"mystic", traits:["mystic","independent","intuitive"], tagline:"Soft paws, sharp intuition.", description:"You trust your inner knowing.", habitat:"Secret corners.", bestAt:"Sensing the vibe." },
+      { name:"Bat", key:"bat", primaryTrait:"mystic", traits:["mystic","sensitive","introvert"], tagline:"Navigator of unseen currents.", description:"You feel what others can’t.", habitat:"Caves and twilight.", bestAt:"Detecting subtle shifts." },
+      { name:"Moth", key:"moth", primaryTrait:"mystic", traits:["mystic","drawn-to-light","transformative"], tagline:"Chasing the glow.", description:"You’re pulled toward meaning.", habitat:"Night air.", bestAt:"Finding wonder." },
+
+      // Explorer (5)
+      { name:"Cheetah", key:"cheetah", primaryTrait:"explorer", traits:["explorer","fast","focused"], tagline:"Speed with purpose.", description:"You sprint toward what matters.", habitat:"Plains.", bestAt:"Rapid progress." },
+      { name:"Jaguar", key:"jaguar", primaryTrait:"explorer", traits:["explorer","mystic","brave"], tagline:"Night hunter of the unknown.", description:"You explore depth and shadow.", habitat:"Rainforests.", bestAt:"Facing fears." },
+      { name:"Goat", key:"mountain goat", primaryTrait:"explorer", traits:["explorer","resilient","stubborn"], tagline:"Climber of impossible cliffs.", description:"You keep rising.", habitat:"Rocky slopes.", bestAt:"Persistence." },
+      { name:"Albatross", key:"albatross", primaryTrait:"explorer", traits:["explorer","enduring","patient"], tagline:"Long-distance dreamer.", description:"You’re built for long journeys.", habitat:"Open oceans.", bestAt:"Staying the course." },
+      { name:"Arctic Fox", key:"arctic fox", primaryTrait:"explorer", traits:["explorer","adaptive","smart"], tagline:"Cold-proof cleverness.", description:"You thrive in tough climates.", habitat:"Tundra.", bestAt:"Adapting fast." },
+
+      // Playful (3)
+      { name:"Otter", key:"otter", primaryTrait:"playful", traits:["playful","social","bright"], tagline:"River of laughter.", description:"You turn life into a game.", habitat:"Rivers.", bestAt:"Lightening the mood." },
+      { name:"Monkey", key:"monkey", primaryTrait:"playful", traits:["playful","curious","creative"], tagline:"Ideas in motion.", description:"You try everything once.", habitat:"Canopies.", bestAt:"Improvising." },
+      { name:"Red Panda", key:"red panda", primaryTrait:"playful", traits:["playful","quirky","sweet"], tagline:"Soft mischief.", description:"You surprise people in the best way.", habitat:"Mountain forests.", bestAt:"Delight." },
+
+      // Wise (3)
+      { name:"Whale", key:"whale", primaryTrait:"wise", traits:["wise","deep","intuitive"], tagline:"Song of the deep.", description:"Your feelings are ocean-sized.", habitat:"Open seas.", bestAt:"Holding big emotions." },
+      { name:"Tortoise", key:"tortoise", primaryTrait:"wise", traits:["wise","steady","patient"], tagline:"Ancient pace.", description:"You value long-term truth.", habitat:"Dry lands.", bestAt:"Consistency." },
+      { name:"Orca", key:"orca", primaryTrait:"wise", traits:["wise","social","powerful"], tagline:"Ocean strategist.", description:"You’re intelligent and intense.", habitat:"Cold oceans.", bestAt:"Leading teams." },
+
+      // Creative / Expressive (birds included) (5)
+      { name:"Peacock", key:"peacock", primaryTrait:"creative", traits:["creative","expressive","confident"], tagline:"Show your true colors.", description:"You’re meant to be seen.", habitat:"Gardens.", bestAt:"Turning style into art." },
+      { name:"Parrot", key:"parrot", primaryTrait:"creative", traits:["creative","expressive","social"], tagline:"Voice of the canopy.", description:"You communicate boldly.", habitat:"Rainforests.", bestAt:"Storytelling." },
+      { name:"Flamingo", key:"flamingo", primaryTrait:"creative", traits:["creative","elegant","social"], tagline:"Balance in bright colors.", description:"You stand out effortlessly.", habitat:"Lagoons.", bestAt:"Owning uniqueness." },
+      { name:"Hummingbird", key:"hummingbird", primaryTrait:"creative", traits:["creative","joyful","energetic"], tagline:"Tiny body, giant joy.", description:"You chase bursts of beauty.", habitat:"Gardens.", bestAt:"Finding small joys." },
+      { name:"Butterfly", key:"butterfly", primaryTrait:"creative", traits:["creative","transformative","sensitive"], tagline:"From cocoon to color.", description:"You evolve constantly.", habitat:"Fields.", bestAt:"Reinvention." },
+    ];
+
+    const state = { currentQuestion: 0, scores: {}, answers: [] };
+
+    const questionTitleEl = document.getElementById("questionTitle");
+    const optionsGridEl = document.getElementById("optionsGrid");
+    const questionCounterEl = document.getElementById("questionCounter");
+    const questionProgressEl = document.getElementById("questionProgress");
+    const backButtonEl = document.getElementById("backButton");
+    const navHintEl = document.getElementById("navHint");
+
+    const resultsEl = document.getElementById("results");
+    const resultNameEl = document.getElementById("resultName");
+    const resultTaglineEl = document.getElementById("resultTagline");
+    const traitChipsEl = document.getElementById("traitChips");
+    const resultDescriptionEl = document.getElementById("resultDescription");
+    const resultImageEl = document.getElementById("resultImage");
+    const resultMetaEl = document.getElementById("resultMeta");
+    const restartButtonEl = document.getElementById("restartButton");
+
+    function initScores() {
+      state.scores = {};
+      for (const a of animals) {
+        if (!state.scores[a.primaryTrait]) state.scores[a.primaryTrait] = 0;
+      }
+    }
+
+    function renderQuestion() {
+      const qIndex = state.currentQuestion;
+      const total = questions.length;
+      const q = questions[qIndex];
+
+      questionTitleEl.textContent = q.text;
+      questionCounterEl.textContent = `Question ${qIndex + 1} of ${total}`;
+      questionProgressEl.style.width = `${(qIndex / total) * 100}%`;
+
+      optionsGridEl.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-button";
+        btn.type = "button";
+
+        const labelWrap = document.createElement("div");
+        labelWrap.className = "option-label";
+
+        const main = document.createElement("div");
+        main.className = "option-main";
+        main.textContent = opt.label;
+
+        const sub = document.createElement("div");
+        sub.className = "option-sub";
+        sub.textContent = opt.sub;
+
+        labelWrap.appendChild(main);
+        labelWrap.appendChild(sub);
+
+        const key = document.createElement("div");
+        key.className = "option-key";
+        key.textContent = ["A", "B", "C", "D"][idx] || "•";
+
+        btn.appendChild(labelWrap);
+        btn.appendChild(key);
+
+        btn.addEventListener("click", () => handleAnswer(opt.trait));
+        optionsGridEl.appendChild(btn);
+      });
+
+      backButtonEl.disabled = qIndex === 0;
+      navHintEl.textContent =
+        qIndex === total - 1 ? "Last question—your spirit animal is next." : "Tap an answer to move on.";
+    }
+
+    function handleAnswer(trait) {
+      if (!state.scores[trait]) state.scores[trait] = 0;
+      state.scores[trait] += 1;
+      state.answers[state.currentQuestion] = trait;
+
+      if (state.currentQuestion < questions.length - 1) {
+        state.currentQuestion += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    backButtonEl.addEventListener("click", () => {
+      if (state.currentQuestion === 0) return;
+
+      const prevTrait = state.answers[state.currentQuestion];
+      if (prevTrait && state.scores[prevTrait] != null) {
+        state.scores[prevTrait] = Math.max(0, state.scores[prevTrait] - 1);
+      }
+
+      state.currentQuestion -= 1;
+      renderQuestion();
+    });
+
+    function unsplashUrl(keyword) {
+      return `https://source.unsplash.com/featured/800x600/?${encodeURIComponent(keyword + ",animal")}`;
+    }
+
+    function showResult() {
+      questionProgressEl.style.width = "100%";
+      navHintEl.textContent = "Scroll down to meet your spirit animal.";
+
+      const scores = Object.values(state.scores);
+      const maxScore = scores.length ? Math.max(...scores) : 0;
+      const topTraits = Object.keys(state.scores).filter((k) => state.scores[k] === maxScore);
+      const chosenTrait = topTraits.length
+        ? topTraits[Math.floor(Math.random() * topTraits.length)]
+        : animals[Math.floor(Math.random() * animals.length)].primaryTrait;
+
+      const pool = animals.filter((a) => a.primaryTrait === chosenTrait);
+      const fallbackPool = pool.length ? pool : animals;
+      const animal = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+
+      resultsEl.style.display = "flex";
+      restartButtonEl.style.display = "inline-flex";
+
+      resultNameEl.textContent = animal.name;
+      resultTaglineEl.textContent = animal.tagline;
+      resultDescriptionEl.textContent = animal.description;
+
+      traitChipsEl.innerHTML = "";
+      animal.traits.forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = t;
+        traitChipsEl.appendChild(span);
+      });
+
+      resultImageEl.src = unsplashUrl(animal.key);
+      resultImageEl.alt = animal.name + " spirit animal";
+
+      resultMetaEl.innerHTML = `
+        <div><strong>Vibe:</strong> ${animal.primaryTrait}</div>
+        <div><strong>Habitat:</strong> ${animal.habitat}</div>
+        <div><strong>Gift:</strong> ${animal.bestAt}</div>
+        <div><strong>Outcomes:</strong> ${animals.length} animals</div>
+      `;
+    }
+
+    restartButtonEl.addEventListener("click", () => {
+      state.currentQuestion = 0;
+      state.answers = [];
+      initScores();
+      resultsEl.style.display = "none";
+      restartButtonEl.style.display = "none";
+      questionProgressEl.style.width = "0%";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    initScores();
+    renderQuestion();
+  </script>
+</body>
+</html>
